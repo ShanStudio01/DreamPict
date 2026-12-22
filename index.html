@@ -1,1 +1,360 @@
 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10131c">
+<title>DreamPict — Draw Your Imagination</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#10131c;color:#f5f7ff;
+ font-family:Arial,sans-serif;min-height:100vh
+}
+header{
+ height:68px;padding:0 5%;display:flex;
+ align-items:center;justify-content:space-between;
+ border-bottom:1px solid #292e3b;
+ background:#151a26;position:sticky;top:0;z-index:5
+}
+.logo{font-size:23px;font-weight:800;letter-spacing:-1px}
+.logo span{color:#51d5e9}
+.tag{font-size:11px;color:#9ba7bb}
+main{max-width:1200px;margin:auto;padding:28px 18px}
+.intro{margin-bottom:22px}
+h1{font-size:clamp(25px,5vw,38px);margin:0 0 9px}
+.intro p{color:#9ba7bb;margin:0;font-size:14px}
+.workspace{
+ display:grid;grid-template-columns:230px 1fr;
+ gap:18px;align-items:start
+}
+.panel,.canvas-card{
+ background:#191f2d;border:1px solid #2b3343;
+ border-radius:15px;padding:17px
+}
+.panel h3{font-size:14px;margin:0 0 16px}
+.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tool{
+ background:#252d3d;color:#dce5f5;border:1px solid #343e51;
+ border-radius:9px;padding:12px 5px;cursor:pointer;
+ font-size:12px
+}
+.tool.active{background:#123d4a;border-color:#39bfd5;color:#72e7f5}
+label{display:block;font-size:12px;color:#b7c2d5;margin:19px 0 9px}
+input[type=color]{width:100%;height:40px;border:0;background:none;cursor:pointer}
+input[type=range]{width:100%;accent-color:#42c9df}
+.value{font-size:12px;color:#70dceb}
+.colors{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.swatch{width:25px;height:25px;border-radius:50%;border:2px solid #596274;cursor:pointer}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+.action{
+ padding:11px 5px;border:1px solid #343e51;
+ background:#252d3d;color:white;border-radius:8px;cursor:pointer;font-size:12px
+}
+.action:disabled{opacity:.35;cursor:not-allowed}
+.canvas-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;gap:8px}
+.canvas-top strong{font-size:14px}
+.status{font-size:11px;color:#71d7e7}
+.canvas-wrap{
+ width:100%;height:min(65vh,560px);min-height:300px;
+ background:#fff;border-radius:10px;overflow:hidden;
+ position:relative;touch-action:none
+}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.bottom{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:10px;flex-wrap:wrap;margin-top:14px
+}
+.primary{
+ border:0;background:#21b9d1;color:#07151b;
+ font-weight:700;padding:12px 18px;border-radius:9px;cursor:pointer
+}
+.secondary{
+ background:#252d3d;color:#e7edf8;border:1px solid #3a4558;
+ padding:12px 15px;border-radius:9px;cursor:pointer
+}
+button:active{transform:scale(.97)}
+.note{color:#8e9bb0;font-size:11px;line-height:1.6;margin-top:17px}
+footer{text-align:center;color:#69768c;font-size:11px;padding:25px}
+@media(max-width:700px){
+ main{padding:22px 12px}
+ .workspace{grid-template-columns:1fr}
+ .panel{order:2}
+ .canvas-card{order:1}
+ .canvas-wrap{height:55vh;min-height:280px}
+ .tool-grid{grid-template-columns:repeat(4,1fr)}
+ .tool{padding:12px 2px;font-size:11px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">Dream<span>Pict</span></div>
+ <div class="tag">DRAW YOUR IMAGINATION</div>
+</header>
+
+<main>
+ <section class="intro">
+  <h1>Bring your imagination to life.</h1>
+  <p>Draw anything. Create something extraordinary.</p>
+ </section>
+
+ <div class="workspace">
+  <aside class="panel">
+   <h3>Drawing Tools</h3>
+   <div class="tool-grid">
+    <button class="tool active" data-tool="pen">✏️ Pensil</button>
+    <button class="tool" data-tool="brush">🖌️ Kuas</button>
+    <button class="tool" data-tool="eraser">◻️ Hapus</button>
+    <button class="tool" data-tool="line">／ Garis</button>
+   </div>
+
+   <label for="color">Warna garis</label>
+   <input type="color" id="color" value="#202020">
+
+   <div class="colors">
+    <button class="swatch" style="background:#202020" data-color="#202020"></button>
+    <button class="swatch" style="background:#e53935" data-color="#e53935"></button>
+    <button class="swatch" style="background:#2196f3" data-color="#2196f3"></button>
+    <button class="swatch" style="background:#20a464" data-color="#20a464"></button>
+    <button class="swatch" style="background:#ffb300" data-color="#ffb300"></button>
+    <button class="swatch" style="background:#ffffff" data-color="#ffffff"></button>
+   </div>
+
+   <label for="size">Ketebalan garis: <span class="value" id="sizeValue">4 px</span></label>
+   <input type="range" id="size" min="1" max="40" value="4">
+
+   <div class="actions">
+    <button class="action" id="undo">↶ Undo</button>
+    <button class="action" id="redo">↷ Redo</button>
+    <button class="action" id="clear">Clear</button>
+    <button class="action" id="download">↓ Download</button>
+   </div>
+
+   <p class="note">
+    Tips: Gambar objek dengan garis yang cukup jelas agar nantinya AI lebih mudah memahami sketsamu.
+   </p>
+  </aside>
+
+  <section class="canvas-card">
+   <div class="canvas-top">
+    <strong>Your Canvas</strong>
+    <span class="status" id="status">Ready to draw</span>
+   </div>
+   <div class="canvas-wrap" id="canvasWrap">
+    <canvas id="canvas"></canvas>
+   </div>
+   <div class="bottom">
+    <button class="secondary" id="newCanvas">New Canvas</button>
+    <button class="primary" id="generate" disabled>✦ AI Generate — Coming Soon</button>
+   </div>
+   <p class="note">Kanvas ini adalah tempat menggambar. Fitur AI akan diaktifkan setelah layanan AI dan server berhasil dihubungkan.</p>
+  </section>
+ </div>
+</main>
+
+<footer>DreamPict © 2026 · Draw It. Imagine It. Make It Real.</footer>
+
+<script>
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+const wrap=document.getElementById("canvasWrap");
+const colorInput=document.getElementById("color");
+const sizeInput=document.getElementById("size");
+const sizeValue=document.getElementById("sizeValue");
+const statusText=document.getElementById("status");
+
+let tool="pen";
+let drawing=false;
+let startPoint=null;
+let lastPoint=null;
+let snapshot=null;
+let history=[];
+let historyIndex=-1;
+let pixelRatio=1;
+
+function saveState(){
+ const image=ctx.getImageData(0,0,canvas.width,canvas.height);
+ history=history.slice(0,historyIndex+1);
+ history.push(image);
+ if(history.length>30)history.shift();
+ historyIndex=history.length-1;
+ updateHistoryButtons();
+}
+
+function updateHistoryButtons(){
+ document.getElementById("undo").disabled=historyIndex<=0;
+ document.getElementById("redo").disabled=historyIndex>=history.length-1;
+}
+
+function resizeCanvas(){
+ const old=document.createElement("canvas");
+ old.width=canvas.width;
+ old.height=canvas.height;
+ if(old.width && old.height)old.getContext("2d").drawImage(canvas,0,0);
+
+ const rect=wrap.getBoundingClientRect();
+ pixelRatio=Math.min(window.devicePixelRatio||1,2);
+ canvas.width=Math.round(rect.width*pixelRatio);
+ canvas.height=Math.round(rect.height*pixelRatio);
+ ctx.fillStyle="#ffffff";
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+ if(old.width && old.height){
+  ctx.drawImage(old,0,0,old.width,old.height,0,0,canvas.width,canvas.height);
+ }
+ ctx.lineCap="round";
+ ctx.lineJoin="round";
+ history=[];
+ historyIndex=-1;
+ saveState();
+}
+
+function restoreState(index){
+ if(index<0||index>=history.length)return;
+ historyIndex=index;
+ ctx.putImageData(history[historyIndex],0,0);
+ updateHistoryButtons();
+}
+
+function getPosition(e){
+ const rect=canvas.getBoundingClientRect();
+ return {
+  x:(e.clientX-rect.left)*pixelRatio,
+  y:(e.clientY-rect.top)*pixelRatio
+ };
+}
+
+function drawLine(a,b){
+ ctx.beginPath();
+ ctx.moveTo(a.x,a.y);
+ ctx.lineTo(b.x,b.y);
+ ctx.stroke();
+}
+
+function settings(){
+ ctx.lineWidth=Number(sizeInput.value)*pixelRatio;
+ ctx.strokeStyle=tool==="eraser"?"#ffffff":colorInput.value;
+ ctx.globalAlpha=tool==="brush"?.55:1;
+ ctx.lineCap="round";
+ ctx.lineJoin="round";
+}
+
+function startDraw(e){
+ if(e.button!==undefined&&e.button!==0)return;
+ e.preventDefault();
+ canvas.setPointerCapture(e.pointerId);
+ drawing=true;
+ startPoint=getPosition(e);
+ lastPoint=startPoint;
+ snapshot=ctx.getImageData(0,0,canvas.width,canvas.height);
+ settings();
+ if(tool!=="line"){
+  ctx.beginPath();
+  ctx.arc(startPoint.x,startPoint.y,ctx.lineWidth/2,0,Math.PI*2);
+  ctx.fillStyle=ctx.strokeStyle;
+  ctx.fill();
+ }
+ statusText.textContent="Drawing...";
+}
+
+function moveDraw(e){
+ if(!drawing)return;
+ e.preventDefault();
+ const p=getPosition(e);
+ settings();
+
+ if(tool==="line"){
+  ctx.putImageData(snapshot,0,0);
+  drawLine(startPoint,p);
+ }else{
+  drawLine(lastPoint,p);
+ }
+ lastPoint=p;
+}
+
+function endDraw(e){
+ if(!drawing)return;
+ drawing=false;
+ ctx.globalAlpha=1;
+ saveState();
+ statusText.textContent="Drawing saved";
+}
+
+canvas.addEventListener("pointerdown",startDraw);
+canvas.addEventListener("pointermove",moveDraw);
+canvas.addEventListener("pointerup",endDraw);
+canvas.addEventListener("pointercancel",endDraw);
+canvas.addEventListener("lostpointercapture",endDraw);
+
+document.querySelectorAll("[data-tool]").forEach(button=>{
+ button.addEventListener("click",()=>{
+  tool=button.dataset.tool;
+  document.querySelectorAll("[data-tool]").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+  statusText.textContent="Tool: "+tool;
+ });
+});
+
+document.querySelectorAll("[data-color]").forEach(button=>{
+ button.addEventListener("click",()=>{
+  colorInput.value=button.dataset.color;
+  if(tool==="eraser"){
+   tool="pen";
+   document.querySelector('[data-tool="pen"]').click();
+  }
+ });
+});
+
+sizeInput.addEventListener("input",()=>{
+ sizeValue.textContent=sizeInput.value+" px";
+});
+
+document.getElementById("undo").addEventListener("click",()=>{
+ if(historyIndex>0)restoreState(historyIndex-1);
+});
+
+document.getElementById("redo").addEventListener("click",()=>{
+ if(historyIndex<history.length-1)restoreState(historyIndex+1);
+});
+
+function clearCanvas(){
+ ctx.globalAlpha=1;
+ ctx.fillStyle="#ffffff";
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+ saveState();
+ statusText.textContent="Canvas cleared";
+}
+
+document.getElementById("clear").addEventListener("click",()=>{
+ if(confirm("Hapus seluruh gambar?"))clearCanvas();
+});
+
+document.getElementById("newCanvas").addEventListener("click",()=>{
+ if(confirm("Buat kanvas baru? Gambar saat ini akan dihapus.")){
+  clearCanvas();
+ }
+});
+
+document.getElementById("download").addEventListener("click",()=>{
+ const link=document.createElement("a");
+ link.download="DreamPict-Artwork.png";
+ link.href=canvas.toDataURL("image/png");
+ link.click();
+ statusText.textContent="Image downloaded";
+});
+
+let resizeTimer;
+window.addEventListener("resize",()=>{
+ clearTimeout(resizeTimer);
+ resizeTimer=setTimeout(()=>{
+  if(!drawing)resizeCanvas();
+ },200);
+});
+
+resizeCanvas();
+</script>
+</body>
+</html>
+
